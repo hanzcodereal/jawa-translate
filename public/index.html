@@ -2,70 +2,97 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Penerjemah Bahasa Jawa || hanz</title>
-    <link rel="stylesheet" href="style.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#f2f1ee">
+    <meta name="description" content="Penerjemah bahasa dan aksara Jawa">
+    <title>Translate Jawa</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <link rel="stylesheet" href="/style.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Javanese&display=swap">
 </head>
 <body>
 
-    <div class="container">
-        <header>
-            <h1><i class="fa-solid fa-language"></i> Translate Jawa</h1>
-            <p>Penerjemah Bahasa & Aksara Jawa Lengkap</p>
+    <main class="app">
+        <header class="topbar">
+            <img class="logo" src="/logo.svg" alt="Logo Translate Jawa" width="36" height="36">
+            <a class="avatar-link" href="/developer" aria-label="Halaman developer">
+                <img src="/img/developer.jpg" alt="" width="36" height="36">
+            </a>
         </header>
 
-        <div class="mode-switcher">
-            <button class="active" onclick="switchMode('basa')">Basa (Bahasa)</button>
-            <button onclick="switchMode('aksara')">Hanacaraka (Aksara)</button>
+        <div class="title-block">
+            <h1>Translate Jawa</h1>
+            <p class="subtitle">Penerjemah bahasa dan aksara Jawa</p>
         </div>
 
-        <div id="basa-section" class="input-group">
-            <div class="controls">
-                <select id="lang-from" onchange="updateOptions()">
-                    <option value="indo">Indonesia</option>
-                    <option value="jawa">Jawa (Ngoko/Krama)</option>
-                </select>
-                
-                <i class="fa-solid fa-arrow-right arrow-icon"></i>
-                
-                <select id="lang-to">
-                    </select>
+        <div class="segmented" role="tablist">
+            <button class="segment active" data-mode="basa" role="tab" aria-selected="true" onclick="switchMode('basa')">Basa</button>
+            <button class="segment" data-mode="aksara" role="tab" aria-selected="false" onclick="switchMode('aksara')">Aksara</button>
+        </div>
+
+        <section id="basa-section">
+            <div class="group">
+                <div class="row">
+                    <span class="row-label">Dari</span>
+                    <div class="select-wrap">
+                        <select id="lang-from" onchange="updateOptions()" aria-label="Bahasa asal">
+                            <option value="indo">Indonesia</option>
+                            <option value="jawa">Jawa (Ngoko/Krama)</option>
+                        </select>
+                        <i class="fa-solid fa-chevron-down"></i>
+                    </div>
+                </div>
+                <div class="row">
+                    <span class="row-label">Ke</span>
+                    <div class="select-wrap">
+                        <select id="lang-to" aria-label="Bahasa tujuan"></select>
+                        <i class="fa-solid fa-chevron-down"></i>
+                    </div>
+                </div>
+                <textarea id="input-text" placeholder="Ketik teks di sini" aria-label="Teks yang akan diterjemahkan"></textarea>
             </div>
 
-            <textarea id="input-text" placeholder="Ketik teks di sini..."></textarea>
-            
-            <button id="btn-translate" onclick="doTranslate()">
-                Terjemahkan
-            </button>
-        </div>
+            <button class="primary-btn" id="btn-translate" onclick="doTranslate()">Terjemahkan</button>
+        </section>
 
-        <div id="aksara-section" class="input-group" style="display: none;">
-            <div class="controls">
-                <select id="aksara-direction">
-                    <option value="toJavanese">Latin ke Aksara Jawa</option>
-                    <option value="toLatin">Aksara Jawa ke Latin</option>
-                </select>
+        <section id="aksara-section" hidden>
+            <div class="group">
+                <div class="row">
+                    <span class="row-label">Arah</span>
+                    <div class="select-wrap">
+                        <select id="aksara-direction" aria-label="Arah konversi aksara">
+                            <option value="toJavanese">Latin ke Aksara Jawa</option>
+                            <option value="toLatin">Aksara Jawa ke Latin</option>
+                        </select>
+                        <i class="fa-solid fa-chevron-down"></i>
+                    </div>
+                </div>
+                <textarea id="input-aksara" placeholder="Ketik teks di sini" aria-label="Teks yang akan dikonversi"></textarea>
             </div>
 
-            <textarea id="input-aksara" placeholder="Ketik teks latin..."></textarea>
-            
-            <button id="btn-aksara" onclick="doAksara()">
-                Konversi Aksara
-            </button>
-        </div>
+            <button class="primary-btn" id="btn-aksara" onclick="doAksara()">Konversi aksara</button>
+        </section>
 
-        <div class="output-group">
-            <label>Hasil:</label>
-            <div class="result-box" id="result-box">
-                <span id="result-text" class="placeholder">Hasil terjemahan akan muncul di sini...</span>
-                <button class="copy-btn" onclick="copyText()"><i class="fa-regular fa-copy"></i></button>
+        <section class="result-section">
+            <h2 class="section-label">Hasil</h2>
+            <div class="result" id="result-box">
+                <p id="result-text" class="result-text placeholder" aria-live="polite">Hasil terjemahan akan muncul di sini</p>
+                <button class="copy-btn" onclick="copyText()" aria-label="Salin hasil">
+                    <i class="fa-regular fa-copy"></i>
+                </button>
             </div>
-        </div>
-        
-        <div id="loading" class="loading">Memproses...</div>
-    </div>
+        </section>
 
-    <script src="script.js"></script>
+        <div id="loading" class="loading" hidden>
+            <span class="spinner" aria-hidden="true"></span>
+            <span>Memproses</span>
+        </div>
+    </main>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <script src="/script.js"></script>
 </body>
 </html>
