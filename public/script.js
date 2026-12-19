@@ -37,7 +37,7 @@ function switchMode(mode) {
     document.querySelectorAll('.segment').forEach(btn => {
         const active = btn.dataset.mode === mode;
         btn.classList.toggle('active', active);
-        btn.setAttribute('aria-selected', String(active));
+        btn.setAttribute('aria-pressed', String(active));
     });
 
     document.getElementById('basa-section').hidden = !isBasa;
@@ -88,12 +88,12 @@ async function request(url, body) {
             body: JSON.stringify(body)
         });
 
-        const data = await response.json();
+        const data = await response.json().catch(() => null);
 
-        if (data.success) {
+        if (data && data.success) {
             displayResult(data.result, false);
         } else {
-            displayResult(data.error, true);
+            displayResult((data && data.error) || `Server error (${response.status})`, true);
         }
     } catch (e) {
         displayResult('Terjadi kesalahan koneksi.', true);
@@ -120,6 +120,11 @@ function copyText() {
     const el = document.getElementById('result-text');
 
     if (el.classList.contains('placeholder') || !el.textContent) return;
+
+    if (!navigator.clipboard) {
+        showToast('Salin tidak didukung di browser ini');
+        return;
+    }
 
     navigator.clipboard.writeText(el.textContent)
         .then(() => showToast('Teks disalin'))
