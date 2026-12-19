@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <g transform="translate(0 4)">
+    <path fill="#8b5a2b" d="M72 56H120A40 40 0 0 1 160 96V112A40 40 0 0 1 120 152H100L56 184L72 152A40 40 0 0 1 32 112V96A40 40 0 0 1 72 56Z"/>
+    <path fill="#f4e4bc" stroke="#8b5a2b" stroke-width="12" stroke-linejoin="round" d="M120 96H168A40 40 0 0 1 208 136V148L228 184L184 192H120A40 40 0 0 1 80 152V136A40 40 0 0 1 120 96Z"/>
+  </g>
+</svg>
