@@ -4,19 +4,17 @@ const cors = require('cors');
 const path = require('path');
 
 const app = express();
+const publicDir = path.join(__dirname, '../public');
 
-// Middleware
 app.use(cors());
 app.use(express.json());
-// Serve static files from 'public' folder
-app.use(express.static(path.join(__dirname, '../public')));
+app.use(express.static(publicDir));
 
-// === KODE LOGIKA DARI ANDA ===
 const Jawa = {
     translate: async (text, { from = 'indo', to = 'krama-alus' } = {}) => {
         try {
             if (!text) throw new Error('Text is required.');
-            
+
             const languageMap = {
                 'indo': 'id',
                 'jawa': 'jw',
@@ -24,18 +22,16 @@ const Jawa = {
                 'krama-alus': 'ka',
                 'ngoko': 'ng'
             };
-            
+
             const fromCode = languageMap[from];
             const toCode = languageMap[to];
-            
+
             if (!fromCode) throw new Error(`Invalid 'from' language: ${from}.`);
             if (!toCode) throw new Error(`Invalid 'to' language: ${to}.`);
-            
-            // Logic validation
+
             if (fromCode === 'id' && toCode === 'id') throw new Error('Cannot translate from indo to indo.');
-            // Note: API might handle mixed logic, but keeping your constraint:
             if (fromCode === 'jw' && toCode !== 'id') throw new Error('When translating from jawa, target must be indo.');
-            
+
             const { data } = await axios.post('https://api.translatejawa.id/translate', {
                 text: text.trim(),
                 from: fromCode,
@@ -47,20 +43,20 @@ const Jawa = {
                     'user-agent': 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Mobile Safari/537.36'
                 }
             });
-            
+
             return data.result;
         } catch (error) {
             throw new Error(error.message);
         }
     },
-    
+
     aksara: async (text, { direction = 'toJavanese', withSpace = true, withMurda = true } = {}) => {
         try {
             if (!text) throw new Error('Text is required.');
-            
+
             const validDirections = ['toJavanese', 'toLatin'];
             if (!validDirections.includes(direction)) throw new Error(`Invalid direction.`);
-            
+
             const { data } = await axios.post('https://aksarajawa.id/api/translate', {
                 text: text.trim(),
                 direction: direction,
@@ -76,7 +72,7 @@ const Jawa = {
                     'user-agent': 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Mobile Safari/537.36'
                 }
             });
-            
+
             return data.result;
         } catch (error) {
             throw new Error(error.message);
@@ -84,9 +80,6 @@ const Jawa = {
     }
 };
 
-// === API ROUTES ===
-
-// Endpoint Translate Bahasa
 app.post('/api/translate', async (req, res) => {
     try {
         const { text, from, to } = req.body;
@@ -97,7 +90,6 @@ app.post('/api/translate', async (req, res) => {
     }
 });
 
-// Endpoint Aksara Jawa
 app.post('/api/aksara', async (req, res) => {
     try {
         const { text, direction } = req.body;
@@ -108,10 +100,25 @@ app.post('/api/aksara', async (req, res) => {
     }
 });
 
-// Catch-all route to serve index.html
 app.get('/', (req, res) => {
-    res.sendFile(path.join(__dirname, '../public/index.html'));
+    res.sendFile(path.join(publicDir, 'index.html'));
 });
 
-// Export app for Vercel
-module.exports = app; 
+app.get('/developer', (req, res) => {
+    res.sendFile(path.join(publicDir, 'developer.html'));
+});
+
+app.use('/api', (req, res) => {
+    res.status(404).json({ success: false, error: 'Endpoint tidak ditemukan' });
+});
+
+app.use((req, res) => {
+    res.status(404).sendFile(path.join(publicDir, '404.html'));
+});
+
+if (require.main === module) {
+    const port = process.env.PORT || 3000;
+    app.listen(port, () => console.log(`Translate Jawa berjalan di http://localhost:${port}`));
+}
+
+module.exports = app;
