@@ -13,7 +13,7 @@ app.use(express.static(publicDir));
 const Jawa = {
     translate: async (text, { from = 'indo', to = 'krama-alus' } = {}) => {
         try {
-            if (!text) throw new Error('Text is required.');
+            if (typeof text !== 'string' || !text.trim()) throw new Error('Text is required.');
 
             const languageMap = {
                 'indo': 'id',
@@ -52,7 +52,7 @@ const Jawa = {
 
     aksara: async (text, { direction = 'toJavanese', withSpace = true, withMurda = true } = {}) => {
         try {
-            if (!text) throw new Error('Text is required.');
+            if (typeof text !== 'string' || !text.trim()) throw new Error('Text is required.');
 
             const validDirections = ['toJavanese', 'toLatin'];
             if (!validDirections.includes(direction)) throw new Error(`Invalid direction.`);
@@ -114,6 +114,10 @@ app.use('/api', (req, res) => {
 
 app.use((req, res) => {
     res.status(404).sendFile(path.join(publicDir, '404.html'));
+});
+
+app.use((err, req, res, next) => {
+    res.status(400).json({ success: false, error: 'Permintaan tidak valid' });
 });
 
 if (require.main === module) {
